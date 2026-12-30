@@ -1,0 +1,30 @@
+
+name: Transfer sprite archives
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sprite-transfer.yml
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download archives
+        run: |
+          mkdir -p assets
+          curl -fL "https://www.dropbox.com/scl/fi/gxo07jy5jc627sd9o9yds/PokeAPI-sprites-master-sprites-items.zip?rlkey=aen0ghfp9igbxpex7ulbfwe2f&dl=1" -o assets/items.zip
+          curl -fL "https://www.dropbox.com/scl/fi/ss2ltostua04sxofial5o/PokeAPI-sprites-master-sprites-pokemon-other-home.zip?rlkey=o3ucn0by5lb3ntjczdl2r1fda&dl=1" -o assets/home.zip
+          unzip -tq assets/items.zip
+          unzip -tq assets/home.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pokeapi-sprite-archives
+          path: assets/*.zip
+          retention-days: 2
